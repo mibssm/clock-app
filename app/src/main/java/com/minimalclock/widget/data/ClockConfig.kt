@@ -13,7 +13,13 @@ data class ClockConfig(
     val secondTailRatio: Float = DEFAULT_SECOND_TAIL,
     val scaleFactor: Float = DEFAULT_SCALE_FACTOR,
     val smoothSweepPreview: Boolean = true,
-    val showSecondHand: Boolean = true
+    val showSecondHand: Boolean = true,
+    val dialImagePath: String? = null,
+    val dialImageZoom: Float = 1.0f,
+    val dialImageOffsetX: Float = 0.0f,
+    val dialImageOffsetY: Float = 0.0f,
+    val dialImageOpacity: Float = 1.0f,
+    val dialCircularCrop: Boolean = true
 ) {
     companion object {
         const val DEFAULT_HOUR_COLOR = 0xFFFFFFFF.toInt()
