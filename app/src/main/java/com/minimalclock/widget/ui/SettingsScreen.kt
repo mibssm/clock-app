@@ -58,6 +58,8 @@ fun SettingsScreen(
     config: ClockConfig,
     canPinWidget: Boolean,
     onConfigChange: (ClockConfig) -> Unit,
+    onPickDialImage: () -> Unit,
+    onRemoveDialImage: () -> Unit,
     onPinWidget: () -> Unit,
     onResetDefaults: () -> Unit
 ) {
@@ -80,13 +82,13 @@ fun SettingsScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Minimal Analog Clock",
+                            text = "ambmo clock",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White
                         )
                         Text(
-                            text = "Transparent home-screen widget",
+                            text = "Minimalist home-screen clock widget",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.6f)
                         )
@@ -106,7 +108,117 @@ fun SettingsScreen(
             }
 
             item {
-                ClockPreview(config = config)
+                ClockPreview(
+                    config = config,
+                    onDialTransformChange = { zoom, offsetX, offsetY ->
+                        onConfigChange(
+                            config.copy(
+                                dialImageZoom = zoom,
+                                dialImageOffsetX = offsetX,
+                                dialImageOffsetY = offsetY
+                            )
+                        )
+                    }
+                )
+            }
+
+            item {
+                SectionCard(title = "Clock Dial Image") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = onPickDialImage,
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White.copy(alpha = 0.14f),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Text(if (config.dialImagePath == null) "Upload Image" else "Change Image")
+                        }
+
+                        if (config.dialImagePath != null) {
+                            OutlinedButton(
+                                onClick = onRemoveDialImage
+                            ) {
+                                Text("Remove", color = Color(0xFFFF453A))
+                            }
+                        }
+                    }
+
+                    if (config.dialImagePath != null) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilterChip(
+                                selected = config.dialCircularCrop,
+                                onClick = { onConfigChange(config.copy(dialCircularCrop = true)) },
+                                label = { Text("Circle Crop") }
+                            )
+                            FilterChip(
+                                selected = !config.dialCircularCrop,
+                                onClick = { onConfigChange(config.copy(dialCircularCrop = false)) },
+                                label = { Text("Square") }
+                            )
+                        }
+
+                        LabeledSlider(
+                            label = "Zoom",
+                            value = config.dialImageZoom,
+                            valueRange = 0.50f..4.00f,
+                            valueDisplay = "${(config.dialImageZoom * 100).toInt()}%",
+                            onValueChange = { onConfigChange(config.copy(dialImageZoom = it)) }
+                        )
+
+                        LabeledSlider(
+                            label = "Horizontal Position",
+                            value = config.dialImageOffsetX,
+                            valueRange = -1.50f..1.50f,
+                            valueDisplay = "${(config.dialImageOffsetX * 100).toInt()}%",
+                            onValueChange = { onConfigChange(config.copy(dialImageOffsetX = it)) }
+                        )
+
+                        LabeledSlider(
+                            label = "Vertical Position",
+                            value = config.dialImageOffsetY,
+                            valueRange = -1.50f..1.50f,
+                            valueDisplay = "${(config.dialImageOffsetY * 100).toInt()}%",
+                            onValueChange = { onConfigChange(config.copy(dialImageOffsetY = it)) }
+                        )
+
+                        LabeledSlider(
+                            label = "Image Opacity",
+                            value = config.dialImageOpacity,
+                            valueRange = 0.15f..1.00f,
+                            valueDisplay = "${(config.dialImageOpacity * 100).toInt()}%",
+                            onValueChange = { onConfigChange(config.copy(dialImageOpacity = it)) }
+                        )
+
+                        OutlinedButton(
+                            onClick = {
+                                onConfigChange(
+                                    config.copy(
+                                        dialImageZoom = 1.0f,
+                                        dialImageOffsetX = 0.0f,
+                                        dialImageOffsetY = 0.0f
+                                    )
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Center & Reset Image Position", color = Color.White.copy(alpha = 0.85f))
+                        }
+                    } else {
+                        Text(
+                            text = "Optional: Choose a photo for your clock dial, then pinch or drag on the preview above to zoom and align it.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.55f)
+                        )
+                    }
+                }
             }
 
             item {
@@ -126,13 +238,6 @@ fun SettingsScreen(
                             label = { Text("1s Tick") }
                         )
                     }
-                    Text(
-                        text = "Note: Android launcher widgets natively tick at 1-second intervals for zero battery drain.",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.5f)
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
