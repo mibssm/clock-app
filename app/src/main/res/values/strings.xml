@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Minimal Analog Clock</string>
-    <string name="widget_name">Minimal Analog Clock</string>
-    <string name="widget_description">Pure transparent analog clock with hour, minute, and second hands only.</string>
+    <string name="app_name">ambmo clock</string>
+    <string name="widget_name">ambmo clock</string>
+    <string name="widget_description">Minimalist analog clock widget with customizable hands and optional dial image.</string>
 </resources>
